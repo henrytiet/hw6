@@ -1,0 +1,41 @@
+---
+layout: layouts/base.njk
+title: Experiments | Henry Tiet
+description: "Small browser experiments from Henry Tiet's web development coursework: a Web Component that fetches live data, and a canvas drawing."
+mainClass: boulder
+permalink: /experiments/
+stylesheets:
+  - /css/fact-panel.css
+scripts:
+  - /js/fact-panel.js
+  - /js/fact-panel-page.js
+  - /js/hold-canvas.js
+---
+<h1>Experiments</h1>
+<p class="lead">Small demos I built while learning browser APIs. They aren't part of my projects, but each one shows a technique I use elsewhere on this site.</p>
+
+<section aria-labelledby="fact-experiment-heading">
+    <h2 id="fact-experiment-heading">Experiment 1: A Web Component that fetches live data</h2>
+    <article>
+        <p><strong>What it demonstrates:</strong> a custom element (<code>&lt;fact-panel&gt;</code>) that requests a random fact from the Useless Facts API, checks the response, and shows loading, success, and error states. The button above the panel toggles its observed <code>compact</code> attribute, and your choice is saved in <code>localStorage</code>.</p>
+        <p>I used the same pattern for the <a href="/projects/wasu/">App Store release panel on the WasU project page</a>.</p>
+    </article>
+
+    <div class="experiment-demo" id="random-fact">
+        {# Outside the component: toggles its compact attribute #}
+        <p><button type="button" id="fact-compact-toggle" hidden>Hide details</button></p>
+        <fact-panel>
+            {# Fallback without JavaScript; fact-panel.js replaces it #}
+            <h3 id="fact-panel-heading">Random Fact</h3>
+            <p>This demo loads live data with JavaScript, which is turned off or unavailable.</p>
+        </fact-panel>
+    </div>
+</section>
+
+<section aria-labelledby="canvas-heading">
+    <h2 id="canvas-heading">Experiment 2: Drawing with canvas</h2>
+    <article>
+        <p><strong>What it demonstrates:</strong> drawing a shape with the Canvas 2D API from JavaScript. It's a half-circle climbing hold, like the ones on the walls around this site.</p>
+        <canvas id="hold-canvas" width="200" height="100">A drawing of a red half-circle climbing hold with its flat edge on top.</canvas>
+    </article>
+</section>

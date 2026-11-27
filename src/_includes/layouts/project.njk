@@ -1,0 +1,76 @@
+---
+layout: layouts/base.njk
+stylesheets:
+  - /css/app-release.css
+scripts:
+  - /js/app-release.js
+  - /js/app-release-page.js
+---
+{#
+  project.njk: the one template for every project detail page.
+  The data comes from the entry's front matter (title, summary, role, dates,
+  tools, links, appStoreId) and its Markdown body ({{ content }}).
+  The page's <title> (pageTitle, in projects.11tydata.js) comes from the same
+  title field, so renaming a project in its .md file renames it everywhere.
+#}
+<p class="breadcrumb"><a href="/projects/">&larr; All projects</a></p>
+
+<article class="project-detail">
+    <h1>{{ title }}</h1>
+    <p class="lead">{{ summary }}</p>
+
+    <dl class="project-meta">
+        {%- if role %}
+        <div><dt>Role</dt><dd>{{ role }}</dd></div>
+        {%- endif %}
+        {%- if dates %}
+        <div><dt>When</dt><dd>{{ dates }}</dd></div>
+        {%- endif %}
+        {%- if tools %}
+        <div><dt>Tools</dt><dd>{{ tools | join(", ") }}</dd></div>
+        {%- endif %}
+    </dl>
+
+    <div class="project-body">
+{{ content | safe }}
+    </div>
+
+    {%- if links %}
+    <ul class="project-links">
+        {%- for link in links %}
+        <li><a href="{{ link.url }}">{{ link.label }}</a></li>
+        {%- endfor %}
+    </ul>
+    {%- endif %}
+</article>
+
+{%- if appStoreId %}
+{#
+  Web Component: the live App Store release for this project.
+  Without JavaScript, the fallback inside <app-release> stays on the page.
+#}
+<section class="release-section" aria-labelledby="release-heading">
+    <h2 id="release-heading">Latest App Store release</h2>
+    <p>{{ title }} is still being updated. This panel asks the App Store for the newest version, when it shipped, and what changed, so you can check that the app is live and maintained before you download it. The app is built for students in Japan, so you can switch to the Japan store to see ratings from its main audience.</p>
+
+    {# Page control outside the component: changes its observed "country" attribute #}
+    <fieldset class="release-control" id="release-control" hidden>
+        <legend>App Store region</legend>
+        <div>
+            <input type="radio" id="release-country-us" name="release-country" value="us" checked>
+            <label for="release-country-us">United States</label>
+        </div>
+        <div>
+            <input type="radio" id="release-country-jp" name="release-country" value="jp">
+            <label for="release-country-jp">Japan</label>
+        </div>
+    </fieldset>
+
+    <app-release app-id="{{ appStoreId }}" country="us">
+        <p>Live release details load with JavaScript.
+           <a href="https://apps.apple.com/us/app/id{{ appStoreId }}">See the latest version and release notes on the App Store</a>.</p>
+    </app-release>
+</section>
+{%- endif %}
+
+<p class="breadcrumb"><a href="/projects/">&larr; Back to all projects</a></p>

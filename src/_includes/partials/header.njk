@@ -1,0 +1,21 @@
+{#
+  header.njk: main navigation, shared by every page.
+  The links come from src/_data/site.js. A link is marked as the current
+  page when the page's URL is the link's URL, or (for Projects) when the
+  page lives inside that section, such as /projects/wasu/.
+#}
+<header id="top">
+    <div class="header-bar">
+        <nav aria-label="Main">
+            <ul>
+                {%- for link in site.nav %}
+                {%- set isCurrent = (page.url == link.url) %}
+                {%- set inSection = (link.url != "/" and page.url.startsWith(link.url)) %}
+                <li><a href="{{ link.url }}"{% if isCurrent %} aria-current="page"{% elif inSection %} aria-current="true"{% endif %}>{{ link.label }}</a></li>
+                {%- endfor %}
+            </ul>
+        </nav>
+        {# theme.js reveals this button; without JavaScript the light theme is used #}
+        <button type="button" id="theme-toggle" hidden>Switch to dark theme</button>
+    </div>
+</header>

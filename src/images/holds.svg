@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500">
+  <!-- Climbing holds scattered on the cliff, tiled as a background.
+       Each hold is a shape from <defs>: a soft shadow copy, the colored
+       hold, then a dark bolt hole. Colors match the site palette. -->
+  <defs>
+    <path id="jug" d="M-24,-4 C-24,-18 24,-18 24,-4 C24,10 12,15 0,15 C-12,15 -24,10 -24,-4Z"/>
+    <rect id="crimp" x="-20" y="-5" width="40" height="10" rx="5"/>
+    <ellipse id="sloper" rx="20" ry="14"/>
+    <path id="pinch" d="M-6,-18 C5,-18 9,-6 7,5 C5,16 -4,18 -8,9 C-11,0 -13,-18 -6,-18Z"/>
+    <path id="edge" d="M-26,4 L-20,-8 L18,-10 L26,2 L10,8 L-14,8Z"/>
+    <polygon id="volume" points="-34,22 -2,-30 38,20"/>
+  </defs>
+
+  <!-- volumes (big grey shapes bolted to the wall) -->
+  <g transform="translate(300 330) rotate(12)">
+    <use href="#volume" fill="#000" fill-opacity="0.25" x="3" y="5"/>
+    <use href="#volume" fill="#7a7f85"/>
+    <circle r="2.5" fill="#2f3437"/>
+  </g>
+  <g transform="translate(90 450) rotate(-20) scale(0.8)">
+    <use href="#volume" fill="#000" fill-opacity="0.25" x="3" y="5"/>
+    <use href="#volume" fill="#4e5257"/>
+    <circle r="2.5" fill="#2f3437"/>
+  </g>
+
+  <!-- holds -->
+  <g transform="translate(60 60) rotate(-8)">
+    <use href="#jug" fill="#000" fill-opacity="0.3" x="2" y="4"/>
+    <use href="#jug" fill="#d2601a"/>
+    <circle r="2.5" fill="#2f3437"/>
+  </g>
+  <g transform="translate(210 40) rotate(15)">
+    <use href="#crimp" fill="#000" fill-opacity="0.3" x="2" y="4"/>
+    <use href="#crimp" fill="#6a4c93"/>
+    <circle r="2" fill="#2f3437"/>
+  </g>
+  <g transform="translate(340 130)">
+    <use href="#sloper" fill="#000" fill-opacity="0.3" x="2" y="4"/>
+    <use href="#sloper" fill="#17707a"/>
+    <circle r="2.5" fill="#2f3437"/>
+  </g>
+  <g transform="translate(150 150) rotate(30)">
+    <use href="#pinch" fill="#000" fill-opacity="0.3" x="2" y="4"/>
+    <use href="#pinch" fill="#e8dcc4"/>
+    <circle r="2" fill="#2f3437"/>
+  </g>
+  <g transform="translate(40 230) rotate(-25)">
+    <use href="#edge" fill="#000" fill-opacity="0.3" x="2" y="4"/>
+    <use href="#edge" fill="#b23a48"/>
+    <circle r="2" fill="#2f3437"/>
+  </g>
+  <g transform="translate(250 220) rotate(-12) scale(0.8)">
+    <use href="#jug" fill="#000" fill-opacity="0.3" x="2" y="4"/>
+    <use href="#jug" fill="#e2b23a"/>
+    <circle r="2.5" fill="#2f3437"/>
+  </g>
+  <g transform="translate(130 300) rotate(80)">
+    <use href="#crimp" fill="#000" fill-opacity="0.3" x="2" y="4"/>
+    <use href="#crimp" fill="#d2601a"/>
+    <circle r="2" fill="#2f3437"/>
+  </g>
+  <g transform="translate(370 250) rotate(-40) scale(0.7)">
+    <use href="#pinch" fill="#000" fill-opacity="0.3" x="2" y="4"/>
+    <use href="#pinch" fill="#6a4c93"/>
+    <circle r="2" fill="#2f3437"/>
+  </g>
+  <g transform="translate(200 400) rotate(10) scale(1.1)">
+    <use href="#sloper" fill="#000" fill-opacity="0.3" x="2" y="4"/>
+    <use href="#sloper" fill="#e8dcc4"/>
+    <circle r="2.5" fill="#2f3437"/>
+  </g>
+  <g transform="translate(60 360) rotate(140) scale(0.9)">
+    <use href="#jug" fill="#000" fill-opacity="0.3" x="2" y="4"/>
+    <use href="#jug" fill="#17707a"/>
+    <circle r="2.5" fill="#2f3437"/>
+  </g>
+  <g transform="translate(330 450) rotate(18)">
+    <use href="#edge" fill="#000" fill-opacity="0.3" x="2" y="4"/>
+    <use href="#edge" fill="#d2601a"/>
+    <circle r="2" fill="#2f3437"/>
+  </g>
+</svg>

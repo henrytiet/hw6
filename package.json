@@ -1,0 +1,18 @@
+{
+  "name": "henry-tiet-portfolio",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Henry Tiet's portfolio, built with Eleventy.",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "eleventy",
+    "start": "eleventy --serve",
+    "preview": "eleventy-dev-server --dir=_site --port=8080"
+  },
+  "devDependencies": {
+    "@11ty/eleventy": "^3.1.8"
+  }
+}

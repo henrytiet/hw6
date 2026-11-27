@@ -1,0 +1,13 @@
+{# footer.njk: the ground at the bottom of every page. Edit once, every page changes after a rebuild. #}
+<footer>
+    <p>&copy; {{ site.year }} {{ site.author }} · Built with Eleventy</p>
+    <nav aria-label="Footer">
+        <ul>
+            {%- for link in site.social %}
+            <li><a href="{{ link.url }}">{{ link.label }}</a></li>
+            {%- endfor %}
+            <li><a href="/contact/">Contact</a></li>
+            <li><a href="#top">Back to top</a></li>
+        </ul>
+    </nav>
+</footer>

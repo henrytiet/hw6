@@ -1,0 +1,7 @@
+# Netlify build settings (other static hosts: same command and folder)
+[build]
+  command = "npm run build"
+  publish = "_site"
+
+[build.environment]
+  NODE_VERSION = "24"

@@ -1,0 +1,1417 @@
+/*
+  Henry Tiet — Portfolio stylesheet (shared by every page)
+
+  Theme: outdoor climbing. The homepage is a tall cliff with a rope hanging
+  in the sky beside it; other pages are boulders, and the contact page is an
+  indoor bouldering gym. Every page starts in the sky and ends on the ground.
+
+  Text-bearing pieces (cards, pills, buttons) use a climbing-gym poster
+  style: Anton capitals, DM Sans body, DM Mono labels, square cards with a
+  dark outline and a colored "route tape" strip on top.
+
+  Light theme = daytime, dark theme = night. theme.js sets data-theme on
+  <html>; only the color variables change between the two.
+
+  Contents
+    1. Custom properties and themes
+    2. View transitions
+    3. Base and typography
+    4. Header (nav in the sky)
+    5. Rock surfaces
+    6. Homepage cliff, rope, and climber
+    7. Hanging cards (climb-hold)
+    8. Boulders (secondary pages)
+    9. Projects index and detail pages
+   10. Web Components (theme hooks)
+   11. Forms and the indoor gym (contact page)
+   12. Footer (the ground)
+   13. Hover and focus
+   14. Narrow screens and reduced motion
+*/
+
+/* ===== 1. Custom properties and themes ===== */
+:root {
+  color-scheme: light;
+  --color-sky-top: #6fb8e6;
+  --color-sky-bottom: #e3f3fb;
+  --color-cloud: rgb(255 255 255 / 0.85);
+  --color-stars: transparent;  /* only visible at night */
+  --color-rock: #5f6368;       /* stone grey cliff and boulder face */
+  --color-grass: #5f8f3e;
+  --color-dirt: #4a3b2a;
+  --color-chalk: #f7f5f0;      /* light text on rock */
+  --color-wall: #2f3437;       /* main text color */
+  --color-card: #ffffff;
+  --color-hold: #d2601a;       /* orange hold */
+  --color-hold-alt: #6a4c93;   /* purple hold */
+  --color-rope: #17707a;       /* teal accent, links */
+  --color-rope-line: #b23a48;  /* the climbing rope */
+  --color-focus: #ffd23f;
+  --color-error: #b3261e;
+  --color-success: #1b7a3d;
+  --color-gym-wall: #e9e2d5;   /* plywood walls of the indoor gym */
+  --color-gym-seam: #d3c8b5;
+  --color-ceiling: #3a3f45;
+  --color-mat: #2e4a7a;        /* crash pads on the gym floor */
+  --color-mat-edge: #4b6aa3;
+  --color-ink: #23282b;        /* card outlines and pill borders */
+  --color-tape: #ffd23f;       /* yellow buttons */
+  --color-on-rope: #ffffff;    /* text on rope-red chips */
+  --color-current: #b23a48;    /* current-page nav link */
+  --color-topo: rgb(23 112 122 / 0.11); /* contour lines on cards */
+  /* Where each card's two sets of contour rings are centered. Cards get
+     different pairs (section 5b below) so the texture doesn't repeat. */
+  --topo-a: 88% 12%;
+  --topo-b: 4% 100%;
+  --font-body: "DM Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-heading: "Anton", Impact, "Arial Narrow", sans-serif;
+  --font-mono: "DM Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --content-width: 60rem;
+  --card-width: 36rem;
+  --space: 1rem;
+  --radius: 0.75rem;
+  --edge: 1.5rem;              /* depth of the rough rock edges */
+  --edge-right: clamp(2rem, 6vw, 4rem);
+}
+
+/* Night climbing: dark sky with stars, darker rock, light text on dark cards */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-sky-top: #050c18;
+  --color-sky-bottom: #1b3350;
+  --color-cloud: rgb(58 78 104 / 0.9);
+  --color-stars: rgb(255 255 255 / 0.8);
+  --color-rock: #45494e;
+  --color-grass: #3d6b2b;
+  --color-dirt: #2e2418;
+  --color-wall: #e8eef1;
+  --color-card: #1e2b38;
+  --color-hold: #f2a065;
+  --color-hold-alt: #b79ce0;
+  --color-rope: #6fd0dc;
+  --color-rope-line: #d0586a;
+  --color-error: #ff8a80;
+  --color-success: #6fdc8c;
+  --color-gym-wall: #2b2822;
+  --color-gym-seam: #3b362d;
+  --color-ceiling: #15181b;
+  --color-mat: #1d3157;
+  --color-mat-edge: #2f4a7d;
+  --color-ink: #0a0d10;
+  --color-on-rope: #0a0d10;    /* white on the lighter night red is below 4.5:1 */
+  --color-current: #ff8a95;    /* lighter red keeps 4.5:1 on dark cards */
+  --color-topo: rgb(111 208 220 / 0.07);
+}
+
+/* ===== 2. View transitions =====
+   Cross-fade between pages on this site and when the theme changes
+   (started in theme.js). Reduced motion turns both off. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 0.4s;
+  }
+}
+
+/* ===== 3. Base and typography ===== */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+/* The whole page is sky: deep blue at the top, hazy near the ground.
+   At night a few stars show through (they are transparent by day). */
+body {
+  min-height: 100vh;           /* short pages still end on the ground */
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  font-family: var(--font-body);
+  color: var(--color-wall);
+  background-color: var(--color-sky-bottom);
+  background-image:
+    radial-gradient(1.5px 1.5px at 12% 8%, var(--color-stars), transparent),
+    radial-gradient(1px 1px at 33% 15%, var(--color-stars), transparent),
+    radial-gradient(1.5px 1.5px at 58% 5%, var(--color-stars), transparent),
+    radial-gradient(1px 1px at 76% 18%, var(--color-stars), transparent),
+    radial-gradient(1.5px 1.5px at 91% 9%, var(--color-stars), transparent),
+    linear-gradient(var(--color-sky-top), var(--color-sky-bottom));
+  background-size: 100% 40rem, 100% 40rem, 100% 40rem, 100% 40rem, 100% 40rem, auto;
+  background-repeat: no-repeat;
+  line-height: 1.6;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-heading);
+  font-weight: 400;            /* Anton has one weight */
+  line-height: 1.05;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  margin: 0 0 calc(var(--space) * 0.75);
+}
+
+h1 { font-size: 3.5rem; }
+h2 { font-size: 2rem; }
+h3 { font-size: 1.45rem; }
+
+/* Small capital labels in DM Mono: meta, tags, eyebrows */
+.mono-label,
+climb-hold .tools,
+.project-role,
+.project-note,
+.project-meta dt,
+.wall-link,
+.quick-links,
+.grade,
+legend {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+p,
+ul,
+ol,
+dl {
+  margin: 0 0 var(--space);
+}
+
+img,
+iframe,
+video,
+canvas {
+  max-width: 100%;
+}
+
+img {
+  height: auto;
+}
+
+a {
+  color: var(--color-rope);
+}
+
+code {
+  font-size: 0.95em;
+}
+
+/* Keeps hidden things hidden even when a class sets display */
+[hidden] {
+  display: none !important;
+}
+
+/* Visible only to screen readers */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Skip link: off screen until a keyboard user tabs to it */
+.skip-link {
+  position: absolute;
+  z-index: 10;
+  top: var(--space);
+  left: var(--space);
+  padding: 0.4em 1em;
+  color: var(--color-wall);
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  background-color: var(--color-card);
+  border: 2px solid var(--color-ink);
+  translate: 0 -200%;
+}
+
+.skip-link:focus {
+  translate: 0 0;
+}
+
+.lead {
+  font-size: 1.15rem;
+}
+
+/* ===== 4. Header: nav floating in the sky ===== */
+header {
+  position: relative;
+  overflow: hidden;
+  padding-bottom: calc(var(--space) * 3); /* open sky above the rock */
+}
+
+/* Two clouds drifting across behind the nav */
+header::before,
+header::after {
+  content: "";
+  position: absolute;
+  width: 8rem;
+  height: 2rem;
+  background-color: var(--color-cloud);
+  border-radius: 999px;
+  box-shadow:
+    1.5rem -0.9rem 0 0.1rem var(--color-cloud),
+    3.75rem -0.5rem 0 0.25rem var(--color-cloud);
+  animation: drift 80s linear infinite;
+}
+
+header::before {
+  top: 2.5rem;
+  left: -12rem;
+}
+
+header::after {
+  top: 4.5rem;
+  left: -12rem;
+  scale: 0.7;
+  animation-duration: 120s;
+  animation-delay: -60s;
+}
+
+@keyframes drift {
+  to {
+    translate: calc(100vw + 24rem) 0;
+  }
+}
+
+/* Nav on the left, theme button on the right; they wrap on narrow screens */
+.header-bar {
+  position: relative;          /* keeps the nav above the clouds */
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--space) * 0.75);
+  max-width: var(--content-width);
+  margin: 0 auto;
+  padding: var(--space);
+}
+
+/* Child combinator: only the list directly inside a nav becomes a flex row */
+nav > ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--space) * 0.75);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* The nav sits on a poster strip (card + topo texture) so it reads over
+   the sky. Links are plain mono capitals, like a gym poster's header. */
+header .header-bar {
+  background-color: var(--color-card);
+  background-image: var(--card-texture);
+  border: 2px solid var(--color-ink);
+  border-bottom-width: 4px;
+  max-width: min(var(--content-width), calc(100% - 2 * var(--space)));
+  margin: var(--space) auto 0;
+  padding: 0.6rem calc(var(--space) * 1.25);
+}
+
+header nav > ul {
+  gap: 0.25rem 1.5rem;
+}
+
+header nav a {
+  display: inline-block;
+  padding: 0.6rem 0;           /* keeps a 44px tall click target */
+  color: var(--color-wall);
+  font-family: var(--font-mono);
+  font-size: 0.95rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+
+/* The current page (or the section it belongs to): rope-red underline */
+header nav a[aria-current] {
+  color: var(--color-current);
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 6px;
+}
+
+/* Theme switch: the poster's outlined mono button */
+#theme-toggle {
+  min-height: 44px;
+  padding: 0 1.1em;
+  color: var(--color-wall);
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  background-color: transparent;
+  border: 2px solid var(--color-ink);
+}
+
+/* ===== 5. Rock surfaces (cliff and boulders) ===== */
+.wall,
+.boulder {
+  color: var(--color-chalk);
+  background-color: var(--color-rock);
+  /* grass along the top edge */
+  background-image: linear-gradient(var(--color-grass) 0 1.75rem, transparent 1.75rem);
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.5);
+}
+
+/* Homepage cliff: flat-style shading (pillars, ledges, cracks) */
+.wall {
+  background-image:
+    linear-gradient(var(--color-grass) 0 1.75rem, transparent 1.75rem),
+    url("../images/rock-shading.svg");
+  background-size: 100% 100%, 37.5rem 50rem;
+}
+
+/* Boulders covered in holds (resume, project pages). The same tile is
+   layered twice at different sizes so the holds never line up in a grid. */
+.hold-wall {
+  background-image:
+    linear-gradient(var(--color-grass) 0 1.75rem, transparent 1.75rem),
+    url("../images/holds.svg"),
+    url("../images/holds.svg");
+  background-size: 100% 100%, 26rem 32rem, 17rem 21rem;
+  background-position: left top, left 2rem, 9rem 14rem;
+}
+
+/* Links sitting directly on rock use chalk color; teal is hard to read on grey */
+.wall a,
+.boulder a {
+  color: var(--color-chalk);
+}
+
+/* Cards on the rock go back to normal text with no shadow */
+climb-hold,
+.boulder article,
+.boulder fieldset,
+app-release,
+fact-panel {
+  color: var(--color-wall);
+  text-shadow: none;
+}
+
+.wall climb-hold a,
+.boulder article a,
+.boulder fieldset a,
+app-release a,
+fact-panel a {
+  color: var(--color-rope);
+}
+
+/* ===== 5b. Topo-map texture on cards =====
+   Two sets of faint contour rings behind the text. The texture is defined on
+   the cards themselves (not :root) so each card's --topo-a / --topo-b
+   centers are used. Circles, not ellipses, so rings never stretch with the
+   card's shape. */
+climb-hold,
+.boulder article,
+.boulder fieldset,
+.contact-form,
+.header-bar,
+app-release,
+fact-panel {
+  --card-texture:
+    repeating-radial-gradient(circle at var(--topo-a), transparent 0 22px, var(--color-topo) 22px 24px),
+    repeating-radial-gradient(circle at var(--topo-b), transparent 0 30px, var(--color-topo) 30px 32px);
+}
+
+/* Varied ring centers. --topo-a follows a card's position among its
+   siblings and --topo-b follows its section, so neighbouring cards and cards
+   in different sections rarely match. */
+.pitch:nth-of-type(5n + 2) > climb-hold,
+.wall > section:nth-of-type(5n + 2) > climb-hold,
+.boulder article:nth-of-type(5n + 2),
+.project-list li:nth-child(5n + 2) article { --topo-a: 12% 22%; }
+
+.pitch:nth-of-type(5n + 3) > climb-hold,
+.wall > section:nth-of-type(5n + 3) > climb-hold,
+.boulder article:nth-of-type(5n + 3),
+.project-list li:nth-child(5n + 3) article { --topo-a: 72% 88%; }
+
+.pitch:nth-of-type(5n + 4) > climb-hold,
+.wall > section:nth-of-type(5n + 4) > climb-hold,
+.boulder article:nth-of-type(5n + 4),
+.project-list li:nth-child(5n + 4) article { --topo-a: 35% 45%; }
+
+.pitch:nth-of-type(5n + 5) > climb-hold,
+.wall > section:nth-of-type(5n + 5) > climb-hold,
+.boulder article:nth-of-type(5n + 5),
+.project-list li:nth-child(5n + 5) article { --topo-a: 96% 58%; }
+
+.pitch:nth-of-type(3n + 2) > climb-hold,
+.wall > section:nth-of-type(3n + 2) > climb-hold,
+.boulder section:nth-of-type(3n + 2) article,
+.project-list li:nth-child(3n + 2) article { --topo-b: 92% 96%; }
+
+.pitch:nth-of-type(3n + 3) > climb-hold,
+.wall > section:nth-of-type(3n + 3) > climb-hold,
+.boulder section:nth-of-type(3n + 3) article,
+.project-list li:nth-child(3n + 3) article { --topo-b: 18% 4%; }
+
+/* One-off cards */
+.contact-form { --topo-a: 90% 30%; --topo-b: 0% 85%; }
+.header-bar { --topo-a: 30% 0%; --topo-b: 80% 100%; }
+app-release { --topo-a: 15% 75%; --topo-b: 100% 5%; }
+fact-panel { --topo-a: 60% 10%; --topo-b: 5% 60%; }
+
+/* ===== 6. Homepage cliff, rope, and climber ===== */
+.cliff {
+  display: grid;
+  grid-template-columns: 1fr minmax(8rem, 22%);
+  grid-template-areas: "wall rope";
+}
+
+.wall {
+  grid-area: wall;
+  min-width: 0; /* lets the wall shrink so wide content can't force sideways scroll */
+  padding: calc(var(--space) * 3) calc(var(--edge-right) + var(--space)) calc(var(--space) * 3) calc(var(--space) * 2);
+  /* rough top and right edges: jagged strips + a solid block for the rest */
+  mask-image:
+    url("../images/edge-top.svg"),
+    url("../images/edge-right.svg"),
+    linear-gradient(#000 0 0);
+  mask-size:
+    9rem var(--edge),
+    var(--edge-right) 37rem,
+    calc(100% - var(--edge-right)) calc(100% - var(--edge));
+  mask-position: left top, right top, left bottom;
+  mask-repeat: repeat-x, repeat-y, no-repeat;
+}
+
+/* Headings and links placed straight on the cliff, between cards */
+.wall-heading {
+  margin-top: var(--space);
+}
+
+.wall-link {
+  font-weight: 700;
+}
+
+/* The rope hangs straight down in the sky beside the cliff, starting at
+   the anchor under the summit ledge. */
+.climber-track {
+  --ledge-height: 5.5rem;
+  --ledge-reach: calc(var(--edge-right) + 0.75rem);
+  --anchor-top: 3rem;
+  --rope-top: calc(var(--anchor-top) + 1.875rem);
+  grid-area: rope;
+  position: relative;
+  z-index: 1;
+  background-image: linear-gradient(
+    to right,
+    transparent calc(30% - 2px),
+    var(--color-rope-line) calc(30% - 2px),
+    var(--color-rope-line) calc(30% + 2px),
+    transparent calc(30% + 2px)
+  );
+  background-size: 100% calc(100% - var(--rope-top));
+  background-position: left bottom;
+  background-repeat: no-repeat;
+}
+
+/* Summit ledge: the cliff's top corner juts out past the rope line */
+.climber-track::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: calc(var(--ledge-reach) * -1);
+  width: calc(var(--ledge-reach) + 30% + 3rem);
+  height: var(--ledge-height);
+  background-color: var(--color-rock);
+  background-image: linear-gradient(var(--color-grass) 0 1.75rem, transparent 1.75rem);
+  clip-path: polygon(
+    0 0,
+    100% 0.8rem,
+    calc(100% - 0.5rem) 2.6rem,
+    calc(100% - 1.5rem) 3.4rem,
+    calc(100% - 2.5rem) 4.4rem,
+    calc(100% - 4.5rem) 4.6rem,
+    calc(100% - 6rem) 100%,
+    0 100%
+  );
+  mask-image: url("../images/edge-top.svg"), linear-gradient(#000 0 0);
+  mask-size: 9rem var(--edge), 100% calc(100% - var(--edge));
+  mask-position: left top, left bottom;
+  mask-repeat: repeat-x, no-repeat;
+}
+
+/* Two-bolt anchor on the ledge face, right above the rope line */
+.climber-track::after {
+  content: "";
+  position: absolute;
+  top: var(--anchor-top);
+  left: calc(30% - 1.25rem);
+  width: 2.5rem;
+  height: 2.5rem;
+  background-image: url("../images/anchor.svg");
+}
+
+/* The climber stays in view while you scroll, centered on the rope */
+.climber-track > picture {
+  position: sticky;
+  top: var(--space);
+  display: block;
+  width: min(60%, 10rem);
+  margin-left: calc(30% - min(30%, 5rem));
+  margin-top: var(--rope-top);
+}
+
+/* Night climbing: in the dark theme the climber wears a headlamp. The lamp
+   sits on the forehead (about 56% across, 20% down the climber image) and a
+   cone of light shines left onto the cliff, fading out with distance.
+   Both pieces are decorative and never block clicks. */
+:root[data-theme="dark"] .climber-track > picture::before,
+:root[data-theme="dark"] .climber-track > picture::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+}
+
+/* The lamp itself: a small bright dot with a glow */
+:root[data-theme="dark"] .climber-track > picture::before {
+  z-index: 1;
+  left: 54%;
+  top: 18%;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background-color: #fff6d6;
+  box-shadow: 0 0 6px 3px rgb(255 236 170 / 0.8);
+}
+
+/* The beam: a cone whose point is at the lamp, brightest there and fading
+   to nothing, tilted a little down toward the rock */
+:root[data-theme="dark"] .climber-track > picture::after {
+  --beam-length: 24rem;
+  --beam-spread: 19rem;        /* wide enough that the top edge angles upward */
+  right: 44%;                  /* the cone's point sits at the lamp */
+  top: calc(20% - var(--beam-spread) / 2);
+  width: var(--beam-length);
+  height: var(--beam-spread);
+  background-image: radial-gradient(
+    ellipse 100% 70% at 100% 50%,
+    rgb(255 240 190 / 0.55),
+    rgb(255 240 190 / 0.2) 45%,
+    transparent 85%
+  );
+  clip-path: polygon(100% 46%, 0 0, 0 100%, 100% 54%);
+  transform-origin: 100% 50%;
+  rotate: -14deg;              /* pivots on the lamp; tips the beam down toward the rock */
+  mix-blend-mode: screen;
+}
+
+/* ===== 7. Hanging cards (climb-hold) ===== */
+climb-hold {
+  display: block;
+  max-width: var(--card-width);
+  background-color: var(--color-card);
+  background-image: var(--card-texture);
+  /* poster card: dark outline with a strip of route tape along the top */
+  border: 2px solid var(--color-ink);
+  border-top: 0.75rem solid var(--color-hold);
+  border-radius: 0;
+  padding: calc(var(--space) * 1.5);
+  margin-bottom: calc(var(--space) * 1.5);
+  box-shadow: 0 6px 14px rgb(0 0 0 / 0.35);
+  margin-left: var(--shift, 0rem);
+  rotate: var(--tilt, -0.6deg);
+  transform-origin: center top; /* swings from its carabiner */
+  transition: rotate 0.2s, translate 0.2s;
+}
+
+climb-hold:hover,
+climb-hold:focus-within {
+  rotate: 0deg;
+  translate: 0 -3px;
+}
+
+climb-hold h3 a {
+  color: inherit;
+  text-decoration-color: var(--color-rope-line);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 4px;
+}
+
+climb-hold .tools {
+  font-size: 0.8rem;
+  margin-bottom: 0;
+}
+
+/* Each project card is labelled like a route: "Route 01", "Route 02"... */
+.wall {
+  counter-reset: route;
+}
+
+.pitch climb-hold::before {
+  counter-increment: route;
+  content: "Route " counter(route, decimal-leading-zero);
+  display: block;
+  margin-bottom: 0.4rem;
+  color: var(--color-rope);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* Homepage name: huge stacked poster capitals, surname in rope red */
+.eyebrow {
+  margin-bottom: 0.5rem;
+  color: var(--color-rope);
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.name-heading {
+  font-size: clamp(4.5rem, 13vw, 9rem);
+  line-height: 0.88;
+  letter-spacing: -0.01em;
+}
+
+.name-heading span {
+  display: block;
+}
+
+.name-accent {
+  color: var(--color-rope-line);
+}
+
+/* Quick links in the intro card */
+.quick-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  padding: 0;
+  margin-bottom: 0;
+  list-style: none;
+  font-size: 0.9rem;
+}
+
+/* A link styled like a button: the poster's yellow block */
+.button-link {
+  display: inline-block;
+  padding: 0.6em 1.2em;
+  color: #23282b !important;
+  font-weight: 700;
+  text-decoration: none;
+  background-color: var(--color-tape);
+  border: 2px solid var(--color-ink);
+}
+
+/* Meandering route: each section, or one project "pitch", sits somewhere
+   across the cliff. --pos runs from 0 (far left) to 1 (far right) and
+   scales the free space beside the card. */
+.wall > section,
+.pitch {
+  position: relative;
+  --pos: 0;
+  --shift: max(0rem, (100% - var(--card-width)) * var(--pos));
+  --tilt: -0.6deg;
+  --hang: 3.85rem; /* card top lands inside the carabiner's bottom bend */
+}
+
+.wall > section:nth-of-type(4n + 1) { --pos: 0.05; --tilt: -0.8deg; }
+.wall > section:nth-of-type(4n + 2) { --pos: 0.85; --tilt: 0.6deg; }
+.wall > section:nth-of-type(4n + 3) { --pos: 0.35; --tilt: -0.4deg; }
+.wall > section:nth-of-type(4n + 4) { --pos: 1;    --tilt: 1deg; }
+
+.pitch:nth-of-type(4n + 1) { --pos: 0.6;  --tilt: 0.7deg; }
+.pitch:nth-of-type(4n + 2) { --pos: 0;    --tilt: -0.9deg; }
+.pitch:nth-of-type(4n + 3) { --pos: 1;    --tilt: 0.4deg; }
+.pitch:nth-of-type(4n + 4) { --pos: 0.3;  --tilt: -0.5deg; }
+
+.wall > section:nth-of-type(even) > climb-hold,
+.pitch:nth-of-type(even) > climb-hold {
+  border-top-color: var(--color-hold-alt);
+}
+
+.pitch:nth-of-type(3n) > climb-hold {
+  border-top-color: var(--color-rope);
+}
+
+/* Each card hangs below its own anchor */
+.wall > section:has(> climb-hold),
+.pitch {
+  padding-top: var(--hang);
+}
+
+/* Bolt and carabiner centered above each card */
+.wall > section:has(> climb-hold)::before,
+.pitch::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: calc(var(--shift) + min(var(--card-width), 100% - var(--shift)) / 2 - 1rem);
+  width: 2rem;
+  height: 4rem;
+  background-image: url("../images/carabiner.svg");
+  background-size: 100% 100%;
+}
+
+.grade {
+  border: 2px solid var(--color-hold);
+  padding: 0 0.3em;
+}
+
+/* Cards unfold down from their carabiners as they scroll into view.
+   Only in browsers with scroll-driven animations and when motion is OK;
+   everywhere else the cards are simply visible. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .wall climb-hold {
+      animation: hold-open linear both;
+      animation-timeline: view();
+      animation-range: cover 40vh cover 55vh;
+    }
+
+    /* The last card may never reach the middle of the screen */
+    .wall > section:last-of-type climb-hold {
+      animation-range: entry 5% entry 90%;
+    }
+  }
+}
+
+@keyframes hold-open {
+  from {
+    opacity: 0;
+    scale: 0.15;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+/* ===== 8. Boulders (secondary pages) ===== */
+.boulder {
+  width: 100%;
+  max-width: var(--content-width);
+  margin: 0 auto;
+  padding: calc(var(--space) * 3) calc(var(--space) * 2) calc(var(--space) * 2);
+  /* rounded top like a boulder, flat bottom where it sits on the ground */
+  border-radius: 5rem 7rem 0.5rem 0.5rem / 3rem 4rem 0.5rem 0.5rem;
+  mask-image: url("../images/edge-top.svg"), linear-gradient(#000 0 0);
+  mask-size: 9rem var(--edge), 100% calc(100% - var(--edge));
+  mask-position: left top, left bottom;
+  mask-repeat: repeat-x, no-repeat;
+}
+
+.boulder > section {
+  margin-bottom: calc(var(--space) * 2);
+}
+
+.boulder article {
+  background-color: var(--color-card);
+  background-image: var(--card-texture);
+  border: 2px solid var(--color-ink);
+  border-top: 0.6rem solid var(--color-hold);
+  padding: var(--space) calc(var(--space) * 1.25);
+  margin-bottom: var(--space);
+  box-shadow: 0 4px 10px rgb(0 0 0 / 0.3);
+}
+
+.boulder article:nth-of-type(even) {
+  border-top-color: var(--color-rope);
+}
+
+.boulder article > :last-child {
+  margin-bottom: 0;
+}
+
+/* ===== 9. Projects index and detail pages ===== */
+.project-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+  gap: var(--space);
+  padding: 0;
+  list-style: none;
+}
+
+.project-list article {
+  height: 100%;
+  margin: 0;
+}
+
+/* Alternate hold colors across the grid of cards */
+.project-list li:nth-child(4n + 2) article { border-top-color: var(--color-hold-alt); }
+.project-list li:nth-child(4n + 3) article { border-top-color: var(--color-rope); }
+.project-list li:nth-child(4n + 4) article { border-top-color: var(--color-rope-line); }
+
+.project-list h2 {
+  font-size: 1.75rem;
+}
+
+.project-list h2 a,
+.project-detail h1 {
+  color: var(--color-wall);
+}
+
+.project-role,
+.project-note {
+  font-size: 0.8rem;
+}
+
+/* Tools as small chalk-bag tags */
+.tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  padding: 0;
+  list-style: none;
+}
+
+.tag-list li {
+  padding: 0.15em 0.55em;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  border: 2px solid var(--color-ink);
+}
+
+/* "Back to all projects" links: square chips on the rock */
+.breadcrumb a {
+  display: inline-block;
+  padding: 0.45em 0.9em;
+  color: var(--color-wall);
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-decoration: none;
+  text-shadow: none;
+  background-color: var(--color-card);
+  border: 2px solid var(--color-ink);
+}
+
+.project-detail h2 {
+  color: var(--color-rope-line);
+  font-size: 1.6rem;
+  margin-top: calc(var(--space) * 1.5);
+}
+
+.project-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 2rem;
+}
+
+.project-meta dt {
+  font-size: 0.8rem;
+  color: var(--color-rope);
+}
+
+.project-meta dd {
+  margin: 0;
+}
+
+.project-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  padding: 0;
+  list-style: none;
+  font-weight: 700;
+}
+
+.release-section {
+  margin-top: calc(var(--space) * 2);
+}
+
+/* The page control for the release panel */
+.release-control {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  margin-bottom: var(--space);
+}
+
+.release-control legend {
+  float: left;          /* keeps the legend inside the row */
+  margin-right: 0.5rem;
+}
+
+.release-control > div {
+  margin: 0;
+}
+
+/* ===== 10. Web Components: pass the site's theme to them =====
+   Each component's own stylesheet reads these custom properties (with
+   fallbacks), so the components follow the light and dark themes. */
+app-release {
+  --release-background: var(--color-card);
+  --release-text: var(--color-wall);
+  --release-accent: var(--color-rope);
+  --release-highlight: var(--color-hold);
+  --release-error: var(--color-error);
+  --release-edge: var(--color-ink);
+  --release-texture: var(--card-texture);
+}
+
+fact-panel {
+  --fact-panel-background: var(--color-card);
+  --fact-panel-text: var(--color-wall);
+  --fact-panel-accent: var(--color-rope);
+  --fact-panel-highlight: var(--color-hold);
+  --fact-panel-shade: var(--color-sky-bottom);
+  --fact-panel-error: var(--color-error);
+  --fact-panel-edge: var(--color-ink);
+  --fact-panel-texture: var(--card-texture);
+}
+
+.experiment-demo {
+  margin-bottom: var(--space);
+}
+
+/* ===== 11. Forms and the indoor gym (contact page) ===== */
+fieldset {
+  border: none;
+  margin: 0;
+  padding: 0;
+}
+
+legend {
+  font-weight: 700;
+  padding: 0;
+}
+
+input[type="radio"] + label {
+  margin-left: 0.4em;
+}
+
+input[type="text"],
+input[type="email"],
+textarea {
+  display: block;
+  width: 100%;
+  padding: 0.5em;
+  font: inherit;
+  color: var(--color-wall);
+  background-color: var(--color-card);
+  border: 2px solid var(--color-wall);
+  border-radius: 0;
+}
+
+/* Buttons: the poster's yellow block with a dark outline */
+button {
+  font: inherit;
+  font-weight: 700;
+  padding: 0.6em 1.2em;
+  color: #23282b;
+  background-color: var(--color-tape);
+  border: 2px solid var(--color-ink);
+  border-radius: 0;
+  cursor: pointer;
+}
+
+/* Fieldset cards sitting on rock (the release region control) */
+.boulder fieldset {
+  padding: 0.5rem var(--space);
+  background-color: var(--color-card);
+  border: 2px solid var(--color-ink);
+}
+
+/* Contact form: one card, each label stacked above its control */
+.contact-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space);
+  padding: calc(var(--space) * 1.25);
+  background-color: var(--color-card);
+  background-image: var(--card-texture);
+  border: 2px solid var(--color-ink);
+  border-top: 0.75rem solid var(--color-hold);
+  box-shadow: 0 4px 10px rgb(0 0 0 / 0.3);
+}
+
+.contact-form .field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.contact-form label,
+.contact-form legend {
+  font-weight: 700;
+}
+
+.contact-form input[type="radio"] + label {
+  font-weight: 400;
+}
+
+.contact-form .hint {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.contact-form textarea {
+  resize: vertical; /* sideways resizing could push the page wider than the screen */
+}
+
+.contact-form button {
+  align-self: flex-start;
+}
+
+/* Validation states. :user-invalid and :user-valid only match after the
+   person edits a field or tries to submit. A mark (not just color) shows
+   the state, and its space is always reserved so nothing shifts. */
+.contact-form input[type="text"],
+.contact-form input[type="email"],
+.contact-form textarea {
+  padding-right: 2.25em;
+  background-repeat: no-repeat;
+  background-position: right 0.6em top 0.6em;
+  background-size: 1.2em;
+}
+
+.contact-form :is(input, textarea):user-invalid {
+  border-color: var(--color-error);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='11' fill='%23b3261e'/%3E%3Cpath d='M8 8l8 8M16 8l-8 8' stroke='%23fff' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+
+.contact-form :is(input, textarea):user-valid {
+  border-color: var(--color-success);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='11' fill='%231b7a3d'/%3E%3Cpath d='M7 12.5l3.5 3.5L17 9' fill='none' stroke='%23fff' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+/* Error area revealed by form.js */
+.form-message {
+  padding: 0.5rem 0.75rem;
+  border: 2px solid var(--color-rope);
+  border-left-width: 0.5rem;
+}
+
+.form-message p,
+.form-message ul {
+  margin: 0;
+}
+
+.form-message-title {
+  font-weight: 700;
+}
+
+.form-message-error {
+  border-color: var(--color-error);
+}
+
+/* Character counter states (the text also says "Warning") */
+.count-warning {
+  font-weight: 700;
+}
+
+.count-limit {
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+/* Indoor gym: plywood walls with panel seams instead of sky */
+.indoor {
+  background-color: var(--color-gym-wall);
+  background-image:
+    repeating-linear-gradient(90deg, transparent 0 calc(12rem - 2px), var(--color-gym-seam) calc(12rem - 2px) 12rem),
+    repeating-linear-gradient(transparent 0 calc(8rem - 2px), var(--color-gym-seam) calc(8rem - 2px) 8rem);
+  background-size: auto;
+}
+
+/* The header becomes a dark ceiling with a row of warm lights; no clouds */
+.indoor header {
+  padding-bottom: calc(var(--space) * 1.5);
+  background-color: var(--color-ceiling);
+  background-image: radial-gradient(ellipse at 50% 100%, rgb(255 240 200 / 0.55) 0 0.5rem, transparent 3rem);
+  background-size: 14rem 100%;
+}
+
+.indoor header::before,
+.indoor header::after {
+  display: none;
+}
+
+/* Form and contact info in a column on the left; the boulder fills the right */
+.gym {
+  display: grid;
+  grid-template-columns: minmax(0, 34rem) minmax(14rem, 1fr);
+  grid-template-areas:
+    "title  boulder"
+    "intro  boulder"
+    "form   boulder"
+    "other  boulder";
+  grid-template-rows: auto auto auto 1fr;
+  gap: var(--space) calc(var(--space) * 2.5);
+  width: 100%;
+  padding: calc(var(--space) * 2.5) var(--space) 0;
+}
+
+.gym > h1 { grid-area: title; margin: 0; }
+.gym > p { grid-area: intro; margin: 0; }
+.gym > form { grid-area: form; margin: 0; }
+.gym > section { grid-area: other; padding-bottom: calc(var(--space) * 2); }
+
+/* A freestanding indoor boulder covered in holds. Decorative. */
+.gym-boulder {
+  grid-area: boulder;
+  /* A fixed height (not stretched to the form's length) keeps the route's
+     holds and climber about the same size as the background holds, which
+     are a fixed-size pattern. The route fills this height exactly. */
+  align-self: start;
+  height: 32rem;
+  background-color: var(--color-rock);
+  background-image:
+    linear-gradient(105deg, rgb(255 255 255 / 0.1) 0 38%, transparent 38%),
+    linear-gradient(245deg, rgb(0 0 0 / 0.2) 0 28%, transparent 28%),
+    url("../images/holds.svg"),
+    url("../images/holds.svg");
+  background-size: 100% 100%, 100% 100%, 26rem 32rem, 17rem 21rem;
+  background-position: 0 0, 0 0, left 2rem, 9rem 14rem;
+  clip-path: polygon(6% 7%, 42% 0, 86% 3%, 100% 20%, 97% 100%, 0 100%, 3% 42%);
+}
+
+/* The route on the gym boulder (contact page). js/contact-climber.js adds
+   the climber; colors match the climber on the homepage. */
+/* On wide screens the boulder stays in view while you scroll the form, so
+   you can watch the climber move. Sticky also positions the route inside. */
+.gym-boulder {
+  position: sticky;
+  top: var(--space);
+}
+
+/* Sized by the boulder's height, so the route always runs from the
+   boulder's top to its bottom. It's centered sideways; on a narrow boulder
+   the empty sides of the drawing are cut off. */
+.route {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  height: 100%;
+  width: auto;
+  aspect-ratio: 320 / 490;   /* matches the viewBox */
+  translate: -50% 0;
+}
+
+.route .hold {
+  fill: #2fae5a;              /* one route = one color, like a real gym */
+  stroke: #12301d;
+  stroke-width: 2;
+}
+
+.route .hold-shadow {
+  fill: rgb(0 0 0 / 0.35);
+}
+
+.route .hold-bolt {
+  fill: #12301d;
+}
+
+.route-tape rect {
+  fill: #f4f1e8;
+  stroke: #2fae5a;
+  stroke-width: 2;
+}
+
+.route-tape text,
+.route-status {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-anchor: middle;
+  fill: #23282b;
+}
+
+.route-status {
+  font-size: 14px;
+  fill: #f7f5f0;
+  paint-order: stroke;
+  stroke: #23282b;
+  stroke-width: 4px;
+}
+
+.climber line {
+  stroke-linecap: round;
+}
+
+.climber .skin { stroke: #eeb08e; }
+.climber .skin-fill { fill: #eeb08e; }
+.climber .tee { stroke: #111111; }
+.climber .tee-fill { fill: #111111; stroke: #111111; stroke-width: 6; stroke-linejoin: round; }
+.climber .pants { stroke: #4f6150; }
+.climber .pants-dark { stroke: #43513f; }
+.climber .shoe { fill: #2f3437; }
+.climber .harness { stroke: #3b4552; }
+.climber .chalk-bag { fill: #b5502e; stroke: #7a3a22; stroke-width: 2; }
+.climber .hair { fill: #2a2c35; }
+
+/* A little chalk puff when the climber tops out */
+.route.is-topped .route-status {
+  fill: #ffd23f;
+}
+
+/* ===== 12. Footer: the ground ===== */
+footer {
+  flex-grow: 1; /* ground stretches to the bottom of the screen */
+  position: relative;
+  margin-top: -0.75rem; /* grass tufts overlap the base of the rock */
+  padding: calc(var(--space) * 2) var(--space) calc(var(--space) * 1.5);
+  text-align: center;
+  color: var(--color-chalk);
+  /* grass tufts, then a grass strip, then dirt */
+  background-image:
+    radial-gradient(circle at 50% 100%, var(--color-grass) 0 0.6rem, transparent 0.65rem),
+    linear-gradient(var(--color-grass) 0 1.25rem, var(--color-dirt) 1.25rem);
+  background-size: 1.4rem 0.75rem, 100% calc(100% - 0.75rem);
+  background-position: left top, left bottom;
+  background-repeat: repeat-x, no-repeat;
+}
+
+footer a {
+  color: var(--color-chalk);
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+footer nav > ul {
+  justify-content: center;
+}
+
+/* Blue crash pads replace the grass and dirt in the gym */
+.indoor footer {
+  margin-top: 0;
+  background-image:
+    repeating-linear-gradient(90deg, transparent 0 calc(10rem - 3px), rgb(0 0 0 / 0.25) calc(10rem - 3px) 10rem),
+    linear-gradient(var(--color-mat-edge) 0 0.75rem, var(--color-mat) 0.75rem);
+  background-size: auto;
+  background-position: 0 0;
+  background-repeat: repeat;
+}
+
+/* ===== 13. Hover and focus ===== */
+a:hover {
+  text-decoration-color: var(--color-hold);
+  text-decoration-thickness: 3px;
+}
+
+header nav a:hover,
+.breadcrumb a:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--color-rope-line);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 5px;
+}
+
+button:hover,
+.button-link:hover {
+  color: var(--color-card);
+  background-color: var(--color-wall);
+}
+
+/* Dark ring with a yellow halo: visible on sky, rock, and cards in both themes */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+iframe:focus-visible,
+[tabindex]:focus-visible {
+  outline: 3px solid #2f3437;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 7px var(--color-focus);
+}
+
+/* ===== 14. Narrow screens and reduced motion ===== */
+@media (max-width: 40rem) {
+  h1 {
+    font-size: 2.5rem;
+  }
+
+  .header-bar,
+  nav > ul {
+    justify-content: center;
+  }
+
+  .cliff {
+    grid-template-columns: 1fr 4.5rem;
+  }
+
+  /* full column width, shifted left so the rope still runs at 30% */
+  .climber-track > picture {
+    width: 100%;
+    margin-left: -20%;
+  }
+
+  /* a shorter headlamp beam on phones */
+  :root[data-theme="dark"] .climber-track > picture::after {
+    --beam-length: 13rem;
+    --beam-spread: 10rem;
+  }
+
+  .wall {
+    padding-left: var(--space);
+  }
+
+  /* No room to spread cards out on a phone */
+  .wall > section,
+  .pitch {
+    --shift: 0rem;
+  }
+
+  .gym {
+    grid-template-columns: 1fr;
+    grid-template-areas: "title" "intro" "boulder" "form" "other";
+    grid-template-rows: none;
+  }
+
+  .gym-boulder {
+    position: relative;         /* no sticking when it sits above the form */
+    height: 26rem;
+  }
+
+  .boulder {
+    padding-left: var(--space);
+    padding-right: var(--space);
+    border-radius: 3rem 4rem 0.5rem 0.5rem / 2rem 2.5rem 0.5rem 0.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  header::before,
+  header::after {
+    animation: none;
+  }
+
+  climb-hold {
+    transition: none;
+  }
+
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+/* Contact line under the resume name */
+address {
+  margin-bottom: var(--space);
+}

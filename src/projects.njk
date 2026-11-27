@@ -1,0 +1,36 @@
+---
+layout: layouts/base.njk
+title: Projects | Henry Tiet
+description: "Software projects by Henry Tiet: mobile and web apps, AI applications, and an autonomous RC car."
+mainClass: boulder
+permalink: /projects/
+---
+{#
+  Projects index: generated from the Projects collection (src/projects/*.md).
+  Add a Markdown file there and rebuild: it shows up here and gets its own
+  page at /projects/<file-name>/.
+#}
+<h1>Projects</h1>
+<p class="lead">Things I've built in school, at work, and on a startup team. Pick a project to see what I worked on and the tools I used.</p>
+
+<ol class="project-list">
+    {%- for project in collections.projects %}
+    <li>
+        <article aria-labelledby="project-{{ project.page.fileSlug }}">
+            <h2 id="project-{{ project.page.fileSlug }}"><a href="{{ project.url }}">{{ project.data.title }}</a></h2>
+            {%- if project.data.role %}
+            <p class="project-role">{{ project.data.role }}{% if project.data.dates %} · {{ project.data.dates }}{% endif %}</p>
+            {%- endif %}
+            <p>{{ project.data.summary }}</p>
+            <ul class="tag-list" aria-label="Tools">
+                {%- for tool in project.data.tools %}
+                <li>{{ tool }}</li>
+                {%- endfor %}
+            </ul>
+            {%- if project.data.appStoreId %}
+            <p class="project-note">Includes the live App Store release.</p>
+            {%- endif %}
+        </article>
+    </li>
+    {%- endfor %}
+</ol>

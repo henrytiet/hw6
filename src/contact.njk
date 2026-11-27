@@ -1,0 +1,123 @@
+---
+layout: layouts/base.njk
+title: Contact | Henry Tiet
+description: "Contact Henry Tiet about software engineering roles or project collaboration."
+bodyClass: indoor
+mainClass: gym
+permalink: /contact/
+scripts:
+  - /js/form.js
+  - /js/contact-climber.js
+---
+{#
+  Contact page: the indoor bouldering gym.
+  The form works with HTML alone (required fields, types, lengths) and is
+  handled by Netlify Forms when deployed. form.js adds clearer error
+  messages and a character counter when JavaScript is available.
+#}
+<h1>Contact Me</h1>
+<p>Hiring, want to build something together, or need a climbing partner? Send me a message and I'll get back to you soon.</p>
+
+{#
+  The gym boulder with one route of green holds: two start holds (plus two
+  footholds), then one hold for each required field and the top. 
+  js/contact-climber.js adds a climber who reaches the next hold each time a
+  field becomes valid. Without JavaScript the route is still drawn. The
+  script reads hold positions from each data-hold group's translate().
+  The viewBox is cropped to the route, and CSS sizes the SVG by the
+  boulder's height, so the route always runs from the boulder's top to its
+  bottom.
+#}
+<div class="gym-boulder" aria-hidden="true">
+    <svg class="route" id="route" viewBox="40 150 320 490" preserveAspectRatio="xMidYMax meet" focusable="false">
+        <g class="route-holds">
+            {# feet chips #}
+            <g data-hold="f1" transform="translate(168 590)"><ellipse class="hold-shadow" cx="3" cy="3" rx="11" ry="7"/><ellipse class="hold" rx="11" ry="7"/></g>
+            <g data-hold="f2" transform="translate(236 593)"><ellipse class="hold-shadow" cx="3" cy="3" rx="10" ry="6"/><ellipse class="hold" rx="10" ry="6"/></g>
+            {# start jugs #}
+            <g data-hold="A" transform="translate(150 456) rotate(-8)"><path class="hold-shadow" transform="translate(3 3)" d="M-24 4 C-22 -12 22 -14 24 2 C25 12 -25 14 -24 4 Z"/><path class="hold" d="M-24 4 C-22 -12 22 -14 24 2 C25 12 -25 14 -24 4 Z"/><circle class="hold-bolt" r="2.5"/></g>
+            <g data-hold="B" transform="translate(250 444) rotate(10)"><path class="hold-shadow" transform="translate(3 3)" d="M-22 5 C-20 -11 20 -13 22 3 C23 12 -23 13 -22 5 Z"/><path class="hold" d="M-22 5 C-20 -11 20 -13 22 3 C23 12 -23 13 -22 5 Z"/><circle class="hold-bolt" r="2.5"/></g>
+            {# one hold per field: name, email, message (the top) #}
+            <g data-hold="C" transform="translate(172 366) rotate(-15)"><path class="hold-shadow" transform="translate(3 3)" d="M-17 3 C-15 -8 15 -9 17 1 C18 8 -18 9 -17 3 Z"/><path class="hold" d="M-17 3 C-15 -8 15 -9 17 1 C18 8 -18 9 -17 3 Z"/><circle class="hold-bolt" r="2.2"/></g>
+            <g data-hold="D" transform="translate(258 346) rotate(18)"><path class="hold-shadow" transform="translate(3 3)" d="M-15 4 L-8 -9 L14 -6 L17 5 Z"/><path class="hold" d="M-15 4 L-8 -9 L14 -6 L17 5 Z"/><circle class="hold-bolt" cy="-1" r="2.2"/></g>
+            <g data-hold="T" transform="translate(214 221)"><path class="hold-shadow" transform="translate(3 3)" d="M-38 6 C-36 -16 36 -18 38 4 C39 16 -39 17 -38 6 Z"/><path class="hold" d="M-38 6 C-36 -16 36 -18 38 4 C39 16 -39 17 -38 6 Z"/><circle class="hold-bolt" r="3"/></g>
+        </g>
+        {# Route tape, like a gym's start and finish tags #}
+        <g class="route-tape">
+            <rect x="126" y="474" width="48" height="13" transform="rotate(-4 150 480)"/>
+            <text x="150" y="484" transform="rotate(-4 150 480)">START</text>
+            <rect x="226" y="462" width="48" height="13" transform="rotate(5 250 468)"/>
+            <text x="250" y="472" transform="rotate(5 250 468)">START</text>
+            <rect x="196" y="182" width="36" height="13" transform="rotate(-3 214 188)"/>
+            <text x="214" y="192" transform="rotate(-3 214 188)">TOP</text>
+        </g>
+        <text class="route-status" id="route-status" x="200" y="630"></text>
+    </svg>
+</div>
+
+<form class="contact-form" id="contact-form" name="contact" action="/contact/thanks/" method="post" data-netlify="true" netlify-honeypot="bot-field">
+    <input type="hidden" name="form-name" value="contact">
+    {# Spam trap: people never see this field, so a filled-in value means a bot #}
+    <p class="visually-hidden">
+        <label for="bot-field">Leave this field empty</label>
+        <input type="text" id="bot-field" name="bot-field" tabindex="-1" autocomplete="off">
+    </p>
+    {# form.js fills this with the history of failed submission attempts #}
+    <input type="hidden" name="form-errors" id="form-errors" value="">
+
+    <p class="hint">All fields are required.</p>
+
+    <div class="field">
+        <label for="name">Name</label>
+        <p class="hint" id="name-hint">100 characters maximum.</p>
+        <input type="text" id="name" name="name" autocomplete="name" required minlength="1" maxlength="100" aria-describedby="name-hint">
+    </div>
+
+    <div class="field">
+        <label for="email">Email</label>
+        <p class="hint" id="email-hint">For example, name@domain.com.</p>
+        <input type="email" id="email" name="email" autocomplete="email" required aria-describedby="email-hint">
+    </div>
+
+    <fieldset class="field">
+        <legend>Reason for reaching out</legend>
+        <div>
+            <input type="radio" id="reason-job" name="reason" value="job" checked>
+            <label for="reason-job">Job opportunity</label>
+        </div>
+        <div>
+            <input type="radio" id="reason-project" name="reason" value="project">
+            <label for="reason-project">Project collaboration</label>
+        </div>
+        <div>
+            <input type="radio" id="reason-climb" name="reason" value="climb">
+            <label for="reason-climb">Let's go climbing</label>
+        </div>
+    </fieldset>
+
+    <div class="field">
+        <label for="comments">Message</label>
+        <p class="hint" id="comments-hint">At least 10 characters. <span id="comments-count">1,000 characters maximum</span>.</p>
+        <textarea id="comments" name="comments" rows="6" required minlength="10" maxlength="1000" aria-describedby="comments-hint"></textarea>
+    </div>
+
+    <button type="submit">Send message</button>
+
+    {# Error area: a polite live region, revealed by form.js #}
+    <div id="error-area" aria-live="polite" hidden>
+        <div class="form-message form-message-error" id="error-box" hidden>
+            <p class="form-message-title">Errors to fix</p>
+            <ul id="error-list"></ul>
+        </div>
+    </div>
+</form>
+
+<section aria-labelledby="other-heading">
+    <h2 id="other-heading">Other Ways to Reach Me</h2>
+    <address>
+        Henry Tiet<br>
+        <a href="mailto:henrytiet@gmail.com">henrytiet@gmail.com</a><br>
+        <a href="https://www.linkedin.com/in/henry-tiet">linkedin.com/in/henry-tiet</a><br>
+        <a href="https://github.com/henrytiet">github.com/henrytiet</a>
+    </address>
+</section>

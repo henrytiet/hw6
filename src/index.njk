@@ -1,0 +1,87 @@
+---
+layout: layouts/base.njk
+title: Henry Tiet | Portfolio
+description: "Henry Tiet, computer engineering student at UC San Diego. Projects, resume, and contact information."
+mainClass: cliff
+permalink: /
+---
+{#
+  Homepage: a tall cliff with the climber on a rope beside it. Each section is
+  a card hanging from a carabiner. The project cards come from the same
+  Projects collection as /projects/ (src/projects/*.md).
+#}
+<div class="climber-track">
+    <picture>
+        <img src="/images/climber.svg" alt="" width="200" height="200">
+    </picture>
+</div>
+
+<div class="wall">
+    <section aria-labelledby="intro-heading">
+        <climb-hold>
+            <p class="eyebrow">Computer Engineering · UC San Diego</p>
+            <h1 id="intro-heading" class="name-heading"><span>Henry</span> <span class="name-accent">Tiet</span></h1>
+            <p>I'm a <strong>computer engineering student at UC San Diego</strong>, graduating in December 2026, and I'm looking for software engineering roles. I build frontends for web and mobile apps, and I've worked on AI and autonomous driving projects too.</p>
+            <p>I'm also a rock climber, so this page is a cliff. Scroll down and the climber rappels along with you.</p>
+            <ul class="quick-links">
+                <li><a href="/projects/">See my projects</a></li>
+                <li><a href="/resume/">Read my resume</a></li>
+                <li><a href="/contact/">Get in touch</a></li>
+            </ul>
+        </climb-hold>
+    </section>
+
+    <section aria-labelledby="projects-heading">
+        <h2 id="projects-heading" class="wall-heading">Featured Projects</h2>
+        {%- for project in collections.projects %}
+        <div class="pitch">
+            <climb-hold>
+                <article>
+                    <h3><a href="{{ project.url }}">{{ project.data.title }}</a></h3>
+                    <p>{{ project.data.summary }}</p>
+                    <p class="tools">Tools: {{ project.data.tools | join(", ") }}</p>
+                </article>
+            </climb-hold>
+        </div>
+        {%- endfor %}
+        <p class="wall-link"><a href="/projects/">Browse all projects</a></p>
+    </section>
+
+    <section aria-labelledby="about-heading">
+        <climb-hold>
+            <h2 id="about-heading">About Me</h2>
+            <p>When I'm not coding, I'm usually at the <b>climbing gym</b> working out the <i>beta</i> for a new problem. My current project is a <span class="grade">V4</span> that I have <em>almost</em> sent.</p>
+            <p>Climbing taught me to break hard problems into small moves, and I bring that to software too.</p>
+            <p>I also love to cycle with my friends, riding fixed gears through the city, or road bikes on 70 mile rides. And I've always loved cars, so I work on my own and take them up to the canyons.</p>
+        </climb-hold>
+    </section>
+
+    <section aria-labelledby="skills-heading">
+        <climb-hold>
+            <h2 id="skills-heading">Skills</h2>
+            <ul>
+                <li>Java, C, C++, Python, SystemVerilog</li>
+                <li>HTML, CSS, JavaScript, React Native, Next.js</li>
+                <li>Git, Linux, MATLAB, ModelSim, Quartus</li>
+                <li>IT support: servers, networking, and user administration</li>
+            </ul>
+            <p>See the full details on my <a href="/resume/">resume</a>.</p>
+        </climb-hold>
+    </section>
+
+    <section aria-labelledby="gym-heading">
+        <climb-hold>
+            <h2 id="gym-heading">Where I Climb</h2>
+            <p>Most weeks you'll find me at Mesa Rim Climbing Center in San Diego.</p>
+            <iframe src="https://www.google.com/maps?q=Mesa+Rim+Climbing+Center+San+Diego&amp;output=embed" title="Map of Mesa Rim Climbing Center in San Diego" width="400" height="300" loading="lazy"></iframe>
+        </climb-hold>
+    </section>
+
+    <section aria-labelledby="contact-heading">
+        <climb-hold>
+            <h2 id="contact-heading">Reached the Ground?</h2>
+            <p>Let's work together. <a href="/contact/">Send me a message</a> or check out my <a href="/resume/">resume</a>.</p>
+            <p><a class="button-link" href="#top">Climb back to the top</a></p>
+        </climb-hold>
+    </section>
+</div>

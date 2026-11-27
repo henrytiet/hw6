@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 600" preserveAspectRatio="none">
+  <!-- Rock fills the left side. The right side is the cliff's profile:
+       bulges, a flat ledge, a deep notch, and small jags. Starts and ends
+       at x=30 so the tiles join without a seam. -->
+  <polygon points="0,0 30,0 34,12 28,24 38,36 44,52 40,64 50,78 56,96 52,110 46,122 48,138 36,150 30,166 22,178 26,194 18,210 12,226 20,240 34,246 42,258 40,276 52,290 58,310 54,330 44,342 38,360 40,378 28,392 20,404 24,420 34,432 30,448 38,466 46,480 42,498 32,512 26,528 16,540 22,556 28,570 30,588 30,600 0,600"/>
+</svg>

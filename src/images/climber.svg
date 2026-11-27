@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200">
+  <!-- Flat-style climber rappelling down the rope (x=100), leaning back
+       in the harness with feet pushed out toward the cliff on the left. -->
+  <line x1="100" y1="0" x2="100" y2="200" stroke="#b23a48" stroke-width="4"/>
+
+  <!-- back leg and shoe -->
+  <polyline points="104,122 72,130 44,150" fill="none" stroke="#43513f" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="30" y="140" width="12" height="21" rx="4" fill="#2f3437" transform="rotate(-10 36 150)"/>
+
+  <!-- chalk bag hanging behind the hip -->
+  <rect x="114" y="114" width="13" height="17" rx="4" fill="#b5502e" transform="rotate(12 120 122)"/>
+  <rect x="113" y="112" width="15" height="4" rx="2" fill="#7a3a22" transform="rotate(12 120 122)"/>
+
+  <!-- torso in a black tee -->
+  <path d="M94,116 L114,122 L134,76 L110,64 Z" fill="#111" stroke="#111" stroke-width="6" stroke-linejoin="round"/>
+
+  <!-- front leg and shoe -->
+  <polyline points="104,116 66,104 40,124" fill="none" stroke="#4f6150" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="26" y="114" width="12" height="21" rx="4" fill="#2f3437" transform="rotate(-6 32 124)"/>
+
+  <!-- harness: waist belt, leg loop, belay device on the rope -->
+  <line x1="93" y1="112" x2="115" y2="119" stroke="#3b4552" stroke-width="6" stroke-linecap="round"/>
+  <path d="M96,118 C90,108 82,106 80,110" fill="none" stroke="#3b4552" stroke-width="4" stroke-linecap="round"/>
+  <rect x="95" y="116" width="10" height="13" rx="2" fill="#9aa0a6"/>
+
+  <!-- neck and head facing the cliff -->
+  <line x1="118" y1="64" x2="120" y2="56" stroke="#eeb08e" stroke-width="8" stroke-linecap="round"/>
+  <circle cx="122" cy="48" r="13" fill="#eeb08e"/>
+  <polygon points="110,46 105,51 110,53" fill="#eeb08e"/>
+  <path d="M111,40 C113,29 137,29 137,46 C137,56 132,61 129,60 C131,52 127,44 121,42 C117,41 114,42 111,40 Z" fill="#2a2c35"/>
+  <circle cx="127" cy="50" r="2.5" fill="#d9946f"/>
+
+  <!-- top hand holding the rope above -->
+  <line x1="114" y1="68" x2="102" y2="32" stroke="#eeb08e" stroke-width="8" stroke-linecap="round"/>
+  <line x1="115" y1="70" x2="112" y2="61" stroke="#111" stroke-width="12" stroke-linecap="round"/>
+  <circle cx="101" cy="30" r="5" fill="#eeb08e"/>
+
+  <!-- brake hand holding the rope below the device -->
+  <polyline points="128,76 132,104 105,136" fill="none" stroke="#eeb08e" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="128" y1="76" x2="129" y2="86" stroke="#111" stroke-width="12" stroke-linecap="round"/>
+  <circle cx="103" cy="137" r="5" fill="#eeb08e"/>
+</svg>
