@@ -23,6 +23,26 @@ export default function (eleventyConfig) {
             .sort((a, b) => (a.data.order ?? 99) - (b.data.order ?? 99));
     });
 
+    // Project explorer (/projects/explore/): every tool used across the
+    // projects, without duplicates, sorted A-Z.
+    eleventyConfig.addFilter("toolList", function (projects) {
+        const tools = new Set(projects.flatMap((project) => project.data.tools ?? []));
+        return [...tools].sort((a, b) => a.localeCompare(b));
+    });
+
+    // Project explorer: the fields explore.js needs, as JSON for a
+    // <script type="application/json"> block. "<" is escaped so no text
+    // in a project can close the script tag early.
+    eleventyConfig.addFilter("projectData", function (projects) {
+        const data = projects.map((project) => ({
+            title: project.data.title,
+            summary: project.data.summary,
+            tools: project.data.tools ?? [],
+            url: project.url
+        }));
+        return JSON.stringify(data).replace(/</g, "\\u003c");
+    });
+
     // "2026-11" -> "Nov 2026" for project dates.
     eleventyConfig.addFilter("monthYear", function (value) {
         const [year, month] = String(value).split("-").map(Number);

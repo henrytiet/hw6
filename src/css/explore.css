@@ -1,0 +1,59 @@
+/* explore.css: the project explorer at /projects/explore/ */
+
+.explore-card label {
+  display: block;
+  font-weight: 700;
+  margin-bottom: 0.4rem;
+}
+
+/* Input and button side by side, stacked on narrow screens */
+.explore-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.explore-row input {
+  flex: 1 1 14rem;
+  width: auto;
+}
+
+.explore-tools {
+  font-size: 0.85rem;
+}
+
+.explore-status:empty {
+  display: none;
+}
+
+.explore-status {
+  font-style: italic;
+}
+
+/* Errors use bold text and a left bar, not only color */
+.explore-error {
+  padding-left: 0.75rem;
+  border-left: 4px solid var(--color-error);
+}
+
+.explore-error p {
+  font-weight: 700;
+  color: var(--color-error);
+}
+
+.explore-results h2:focus {
+  outline: none;
+}
+
+.explore-results h2:focus-visible {
+  outline: 3px solid var(--color-tape);
+  outline-offset: 4px;
+}
+
+.explore-results .project-list h3 {
+  font-size: 1.5rem;
+}
+
+.explore-results .project-list h3 a {
+  color: var(--color-wall);
+}

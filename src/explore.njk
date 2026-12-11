@@ -1,0 +1,70 @@
+---
+layout: layouts/base.njk
+title: Find Projects by Tool | Henry Tiet
+description: "Search Henry Tiet's projects by the language, framework, or service they use."
+mainClass: boulder
+permalink: /projects/explore/
+stylesheets:
+  - /css/explore.css
+scripts:
+  - /js/explore.js
+---
+{#
+  Project explorer (extra credit): a small single-page app.
+
+  Views (no page reload between them):
+    1. Search: the form below.
+    2. Results: projects that use the submitted tool, at /projects/explore/?tool=<tool>
+       That URL can be shared, refreshed, or opened in a new tab, and Back/Forward
+       move between the two views.
+
+  On submit, explore.js POSTs the tool to the course validation endpoint and
+  filters using the value the endpoint returns. Project data comes from the
+  same Projects collection as /projects/ (src/projects/*.md), written into
+  the page as JSON at build time.
+#}
+<p class="breadcrumb"><a href="/projects/">&larr; All projects</a></p>
+
+<h1>Find projects by tool</h1>
+<p class="lead">Looking for experience with a specific language or framework? Type a tool, like React Native or Python, to see the projects where I used it.</p>
+
+<article class="explore-card">
+    <form id="explore-form" action="/projects/explore/" method="get" novalidate>
+        <label for="tool">Tool or technology</label>
+        <div class="explore-row">
+            <input type="text" id="tool" name="tool" list="tool-options" autocomplete="off" required aria-describedby="explore-status">
+            <button type="submit">Find projects</button>
+        </div>
+        <datalist id="tool-options">
+            {%- for tool in collections.projects | toolList %}
+            <option value="{{ tool }}"></option>
+            {%- endfor %}
+        </datalist>
+        <p class="explore-tools">Tools I've used:
+            {%- for tool in collections.projects | toolList %}
+            <code>{{ tool }}</code>{% if not loop.last %},{% endif %}
+            {%- endfor %}
+        </p>
+    </form>
+
+    <p id="explore-status" class="explore-status" role="status"></p>
+
+    <div id="explore-error" class="explore-error" role="alert" hidden>
+        <p id="explore-error-text"></p>
+        <button type="button" id="explore-retry">Try again</button>
+    </div>
+
+    {# Without JavaScript the search can't run, so point to the full list instead #}
+    <p class="explore-nojs" id="explore-nojs">This search needs JavaScript. You can still <a href="/projects/">browse every project and its tools</a>.</p>
+</article>
+
+<section id="results" class="explore-results" aria-labelledby="results-heading" hidden>
+    <h2 id="results-heading" tabindex="-1"></h2>
+    <ul id="results-list" class="project-list"></ul>
+    <p><button type="button" id="explore-back">&larr; New search</button></p>
+</section>
+
+{# The project data the explorer filters, from the same source as /projects/ #}
+<script type="application/json" id="project-data">
+{{ collections.projects | projectData | safe }}
+</script>
